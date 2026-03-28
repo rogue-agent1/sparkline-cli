@@ -1,32 +1,22 @@
 #!/usr/bin/env python3
-"""Terminal sparkline charts."""
+"""Sparkline — inline charts from numeric data."""
 import sys
-
-TICKS = '▁▂▃▄▅▆▇█'
-
+CHARS="▁▂▃▄▅▆▇█"
 def sparkline(values):
-    if not values: return ''
-    mn, mx = min(values), max(values)
-    rng = mx - mn or 1
-    return ''.join(TICKS[min(int((v-mn)/rng * (len(TICKS)-1)), len(TICKS)-1)] for v in values)
-
+    if not values: return ""
+    mn,mx=min(values),max(values); rng=mx-mn or 1
+    return "".join(CHARS[min(len(CHARS)-1,int((v-mn)/rng*(len(CHARS)-1)))] for v in values)
 def bar_chart(labels, values, width=40):
-    mx = max(values) or 1
+    mx=max(values) or 1
     for label, val in zip(labels, values):
-        bar_len = int(val / mx * width)
-        print(f"  {label:>12} {'█' * bar_len} {val}")
-
-if __name__ == '__main__':
-    if sys.argv[1:] and sys.argv[1] == '--bar':
-        pairs = [a.split('=') for a in sys.argv[2:]]
-        labels = [p[0] for p in pairs]
-        values = [float(p[1]) for p in pairs]
-        bar_chart(labels, values)
+        bar="█"*int(val/mx*width); print(f"  {label:>15} {bar} {val}")
+def cli():
+    if len(sys.argv)<2: print("Usage: sparkline 1 2 3 4 5 | sparkline --bar L1:V1 L2:V2"); sys.exit(1)
+    if sys.argv[1]=="--bar":
+        pairs=[a.split(":") for a in sys.argv[2:]]
+        bar_chart([p[0] for p in pairs],[float(p[1]) for p in pairs])
     else:
-        if len(sys.argv) > 1:
-            values = list(map(float, sys.argv[1].split(',')))
-        else:
-            values = list(map(float, sys.stdin.read().split()))
-        line = sparkline(values)
-        print(line)
-        print(f"Min: {min(values):.2f}  Max: {max(values):.2f}  Avg: {sum(values)/len(values):.2f}")
+        vals=[float(x) for x in sys.argv[1:]]
+        print(f"  {sparkline(vals)}")
+        print(f"  min={min(vals)} max={max(vals)} avg={sum(vals)/len(vals):.1f}")
+if __name__=="__main__": cli()
