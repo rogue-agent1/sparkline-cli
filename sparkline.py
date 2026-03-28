@@ -1,16 +1,30 @@
 #!/usr/bin/env python3
-"""Sparkline — inline bar charts from numbers."""
+"""sparkline - Generate unicode sparkline charts from numbers."""
 import sys
-TICKS = "▁▂▃▄▅▆▇█"
-def sparkline(numbers):
-    if not numbers: return ""
-    lo, hi = min(numbers), max(numbers)
-    rng = hi - lo or 1
-    return "".join(TICKS[min(len(TICKS)-1, int((n-lo)/rng * (len(TICKS)-1)))] for n in numbers)
-if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        nums = [float(x) for x in sys.argv[1:]]
+
+BLOCKS = '▁▂▃▄▅▆▇█'
+
+def spark(values):
+    if not values: return ''
+    mn, mx = min(values), max(values)
+    rng = mx - mn or 1
+    return ''.join(BLOCKS[min(int((v-mn)/rng * 7), 7)] for v in values)
+
+def main():
+    args = sys.argv[1:]
+    if not args or '-h' in args:
+        print("Usage: sparkline.py N1 N2 N3... or pipe numbers"); return
+    if args[0] == '-':
+        values = [float(x) for line in sys.stdin for x in line.split() if x]
     else:
-        nums = [1,5,22,13,53,5,11,2,33,45,18,7]
-    print(sparkline(nums))
-    print(f"min={min(nums):.1f} max={max(nums):.1f} avg={sum(nums)/len(nums):.1f}")
+        values = []
+        for a in args:
+            try: values.append(float(a))
+            except: pass
+    if not values: return
+    chart = spark(values)
+    mn, mx, avg = min(values), max(values), sum(values)/len(values)
+    print(f"{chart}")
+    print(f"min: {mn:.1f}  max: {mx:.1f}  avg: {avg:.1f}  n: {len(values)}")
+
+if __name__ == '__main__': main()
