@@ -1,8 +1,6 @@
-# sparkline
+# sparkline-cli
 
-Terminal sparkline chart generator.
-
-Zero dependencies. Python 3.8+.
+Sparkline chart generator for terminal. Zero-dependency, single-file Python CLI.
 
 ## Usage
 
